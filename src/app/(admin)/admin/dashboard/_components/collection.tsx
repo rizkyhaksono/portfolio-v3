@@ -71,7 +71,11 @@ export interface CollectionProps<T extends { id: string }, V extends FormValues>
   note?: string
   /** Head cells of the property and date columns. */
   columns?: { text: string; meta: string }
-  schema: z.ZodType<V>
+  /**
+   * Zod 4 schema whose input and parsed output are both `V`.
+   * zodResolver v7 types the form from the schema input, so that input has to be `V`.
+   */
+  schema: z.ZodType<V, V>
   blank: V
   fields: Field<V>[]
   load: () => Promise<T[]>
