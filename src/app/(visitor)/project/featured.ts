@@ -1,8 +1,8 @@
 // Hand-picked work, matched by title so a Supabase id change cannot drop it. Order is the order on the page.
 const FEATURED_PROJECTS = [
+  ["draftly", "zenhosta"],
   ["info pangan jakarta", "info pangan"],
   ["adaro water solution", "adaro water"],
-  ["ecrf biofarma", "ecrf", "biofarma"],
 ] as const
 
 const normalizeTitle = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
