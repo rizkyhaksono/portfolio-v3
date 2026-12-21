@@ -1,27 +1,22 @@
-// Hand-picked work, matched by title so a Supabase id change cannot drop it. Order is the order on the page.
-const FEATURED_PROJECTS = [
-  ["draftly", "zenhosta"],
-  ["info pangan jakarta", "info pangan"],
-  ["adaro water solution", "adaro water"],
-] as const
+const HOME_COUNT = 6
 
-const normalizeTitle = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
+type Ranked = { id: string; highlight_rank?: number | null; image?: string | null; created_at?: string }
 
-/**
- * The featured projects in editorial order. When a title stops matching (a rename), the newest projects with a
- * screenshot fill the gap, so the list never silently shrinks.
- */
-export function selectFeaturedProjects<T extends { id: string; title: string; image?: string | null; created_at?: string }>(
-  projects: T[],
-  count = FEATURED_PROJECTS.length,
-): T[] {
-  const picked = FEATURED_PROJECTS.flatMap((aliases) => {
-    const match = projects.find((project) => aliases.some((alias) => normalizeTitle(project.title).includes(alias)))
-    return match ? [match] : []
-  })
-  const withImage = (project: T) => !!project.image && project.image !== "/no-image.jpg"
+const hasImage = (project: Ranked) => !!project.image && project.image !== "/no-image.jpg"
+
+/** The projects an admin marked 1, 2, or 3, in that order. An empty list means nothing was checked. */
+export function selectFeaturedProjects<T extends Ranked>(projects: T[]): T[] {
+  return projects
+    .filter((project) => project.highlight_rank === 1 || project.highlight_rank === 2 || project.highlight_rank === 3)
+    .sort((a, b) => (a.highlight_rank ?? 0) - (b.highlight_rank ?? 0))
+}
+
+/** Home cards: the checked projects first, then the newest ones that have a screenshot, up to six. */
+export function homeProjectCards<T extends Ranked>(projects: T[]): T[] {
+  const featured = selectFeaturedProjects(projects)
+  const seen = new Set(featured.map((project) => project.id))
   const fill = projects
-    .filter((project) => !picked.includes(project) && withImage(project))
+    .filter((project) => !seen.has(project.id) && hasImage(project))
     .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))
-  return [...picked, ...fill].slice(0, count)
+  return [...featured, ...fill].slice(0, HOME_COUNT)
 }

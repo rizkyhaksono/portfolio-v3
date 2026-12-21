@@ -1,5 +1,5 @@
 import { getAllProject } from "@/services/visitor/project"
-import { media_socials } from "@/commons/constants/contact"
+import { getSiteSettings } from "@/lib/site-settings"
 import { InkLink } from "@/components/ui/ink-link"
 import { Gallery, MediaCard } from "@/components/ui/media-card"
 import { PageHeader } from "@/components/ui/page-header"
@@ -30,7 +30,6 @@ function byYear(projects: Project[]) {
   return years
 }
 
-const GITHUB = media_socials.find((social) => social.title === "GitHub")?.href ?? "https://github.com/rizkyhaksono"
 
 /** Notion's gallery view grouped by a property: a small muted label with the count, then the cards. */
 function ProjectGroup({ id, label, projects, lead }: Readonly<{ id: string; label: string; projects: Project[]; lead?: boolean }>) {
@@ -63,7 +62,7 @@ function ProjectGroup({ id, label, projects, lead }: Readonly<{ id: string; labe
 
 export default async function ProjectPage() {
   // A thrown fetch shows the failed line; Supabase errors already come back as an empty list.
-  const projects = await getAllProject().catch(() => null)
+  const [projects, settings] = await Promise.all([getAllProject().catch(() => null), getSiteSettings()])
 
   if (!projects) {
     return (
@@ -72,7 +71,7 @@ export default async function ProjectPage() {
         <StatusLine kind="failed">
           The projects did not load just now. Try again in a few minutes, or browse the code on{" "}
           <span className="whitespace-nowrap">
-            <InkLink href={GITHUB} external>
+            <InkLink href={settings.githubUrl} external>
               GitHub
             </InkLink>
             .

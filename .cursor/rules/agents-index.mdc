@@ -25,6 +25,7 @@ Human-readable design system (required reading for UI work):
 - `docs/ui/page-shell.md`: BaseLayout, sidebar, top bar, closing line, page patterns, loading, the home
 - `docs/ui/components.md`: primitives, copy, Umami events
 - `docs/ui/platforms.md`: visitor, user, admin, auth
+- `docs/infrastructure.md`: how the site talks to the API and Supabase, and the version in the footer
 
 Full UI rules: the "UI rules (mandatory)" section of `AGENTS.md`  
 Enforced by: `src/__tests__/unit/lib/ui-gate.test.ts` (run by `bun run test`)  

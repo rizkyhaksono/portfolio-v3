@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react"
 import Image from "next/image"
-import { Briefcase, FileText, GraduationCap, Link2, Mail, MapPin } from "lucide-react"
+import { Briefcase, FileText, Link2, Mail, MapPin } from "lucide-react"
 import BaseLayout from "@/components/layout/base-layout"
 import { InkLink } from "@/components/ui/ink-link"
 import { LedgerList, LedgerRow } from "@/components/ui/ledger"
@@ -8,7 +8,6 @@ import { Gallery, MediaCard } from "@/components/ui/media-card"
 import { Properties } from "@/components/ui/properties"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageCover } from "@/components/ui/page-cover"
-import { Mention } from "@/app/_components/home/mention"
 import cover from "@/assets/cover/home.webp"
 import { StatusLine } from "@/components/ui/status-line"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -18,20 +17,18 @@ import { cn } from "@/lib/utils"
 import { ContactForm } from "@/app/_components/contact/contact-form"
 import { getPosts } from "@/app/_components/blog/posts"
 import { plainText } from "@/app/(visitor)/project/safe-html"
-import { selectFeaturedProjects } from "@/app/(visitor)/project/featured"
+import { homeProjectCards } from "@/app/(visitor)/project/featured"
 import { getAllProject } from "@/services/visitor/project"
 import { getAllCarrer } from "@/services/visitor/career"
 import { getAllEducation } from "@/services/visitor/education"
 import { getLinkedinRecommendations } from "@/services/visitor/linkedin"
-import { EMAIL, media_socials } from "@/commons/constants/contact"
-import { RESUME_GOOGLE_DRIVE_URL } from "@/commons/constants/external-links"
+import { getSiteSettings } from "@/lib/site-settings"
+import type { SiteSettings } from "@/lib/site-defaults"
 import { startOf } from "@/lib/career-dates"
 import { runSpans } from "@/lib/run-spans"
 
 export const revalidate = 900
 
-const GITHUB = media_socials.find(({ title }) => title === "GitHub")!.href
-const LINKEDIN = media_socials.find(({ title }) => title === "LinkedIn")!.href
 const PROJECT_COUNT = 6
 
 /** The first sentence of a description, so every row stays one quiet line. */
@@ -69,7 +66,7 @@ function RowsSkeleton({ rows }: Readonly<{ rows: number }>) {
 }
 
 /** The cover's page icon, title and properties: who, where, and how to reach me. */
-function Intro() {
+function Intro({ settings }: Readonly<{ settings: SiteSettings }>) {
   const link = "text-foreground"
   return (
     <header>
@@ -85,14 +82,14 @@ function Intro() {
       <Properties
         className="mt-5"
         items={[
-          { icon: <Briefcase strokeWidth={1.5} />, label: "Role", value: "Senior AI engineer at Sarana AI" },
-          { icon: <MapPin strokeWidth={1.5} />, label: "Based in", value: "Malang, East Java" },
+          { icon: <Briefcase strokeWidth={1.5} />, label: "Role", value: settings.role },
+          { icon: <MapPin strokeWidth={1.5} />, label: "Based in", value: settings.location },
           {
             icon: <Mail strokeWidth={1.5} />,
             label: "Email",
             value: (
-              <InkLink href={`mailto:${EMAIL}`} event="email-click" eventData={{ area: "bio" }} className={cn(link, "break-all")}>
-                {EMAIL}
+              <InkLink href={`mailto:${settings.email}`} event="email-click" eventData={{ area: "bio" }} className={cn(link, "break-all")}>
+                {settings.email}
               </InkLink>
             ),
           },
@@ -101,15 +98,17 @@ function Intro() {
             label: "Elsewhere",
             value: (
               <span className="flex flex-wrap gap-x-3">
-                <InkLink href={GITHUB} external event="social-click" eventData={{ network: "github", area: "bio" }}>
+                <InkLink href={settings.githubUrl} external event="social-click" eventData={{ network: "github", area: "bio" }}>
                   GitHub
                 </InkLink>
-                <InkLink href={LINKEDIN} external event="social-click" eventData={{ network: "linkedin", area: "bio" }}>
+                <InkLink href={settings.linkedinUrl} external event="social-click" eventData={{ network: "linkedin", area: "bio" }}>
                   LinkedIn
                 </InkLink>
-                <InkLink href={RESUME_GOOGLE_DRIVE_URL} external event="resume-open" eventData={{ area: "bio" }}>
-                  CV
-                </InkLink>
+                {settings.resumeUrl && (
+                  <InkLink href={settings.resumeUrl} external event="resume-open" eventData={{ area: "bio" }}>
+                    CV
+                  </InkLink>
+                )}
               </span>
             ),
           },
@@ -122,55 +121,15 @@ function Intro() {
 type Project = Awaited<ReturnType<typeof getAllProject>>[number]
 
 /** Who and what, as plain page text. With the projects loaded, the names become Notion mentions with a preview. */
-function BioText({ projects }: Readonly<{ projects?: Project[] }>) {
-  const project = (name: string) => projects?.find((p) => p.title.toLowerCase().includes(name.toLowerCase()))
-  const work = (name: string, text: string) => {
-    const found = project(name)
-    if (!found) return text
-    return (
-      <Mention href={`/project/${found.id}`} image={plateOf(found)} icon={<Briefcase />} title={found.title} description={firstSentence(found.description)}>
-        {text}
-      </Mention>
-    )
-  }
-
+function BioText({ bio }: Readonly<{ bio: string }>) {
+  const paragraphs = bio.split(/\n\n+/).map((paragraph) => paragraph.trim()).filter(Boolean)
   return (
     <div className="mt-6 space-y-3 border-t border-border pt-6 text-body text-pretty text-foreground">
-      <p>
-        Senior AI engineer at{" "}
-        {projects ? (
-          <Mention href="#work" icon={<Briefcase />} title="Sarana AI" description="Where I work now: retrieval and embeddings, MCP integrations and agents on AWS.">
-            Sarana AI
-          </Mention>
-        ) : (
-          "Sarana AI"
-        )}{" "}
-        in Malang, East Java, building LLM systems for production: retrieval and embeddings, MCP integrations, and agents that
-        run on AWS.
-      </p>
-      <p>
-        I ship end-to-end products in Next.js, Go and Python, from {work("Info Pangan", "Info Pangan Jakarta")}, the city&apos;s
-        official food price monitor, to platforms for {work("Adaro", "Adaro")} and {work("Biofarma", "Biofarma")}, with CI/CD I
-        can rely on.
-      </p>
-      <p>
-        I studied informatics at{" "}
-        {projects ? (
-          <Mention href="#education" icon={<GraduationCap />} title="Universitas Muhammadiyah Malang" description="Informatics, graduated cum laude.">
-            Universitas Muhammadiyah Malang
-          </Mention>
-        ) : (
-          "Universitas Muhammadiyah Malang"
-        )}{" "}
-        and graduated cum laude.
-      </p>
+      {paragraphs.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
     </div>
   )
-}
-
-async function Bio() {
-  const projects = await getAllProject().catch(() => undefined)
-  return <BioText projects={projects ?? undefined} />
 }
 
 async function Projects() {
@@ -178,9 +137,7 @@ async function Projects() {
   if (!projects) return <StatusLine kind="failed">Projects did not load just now. The code is on GitHub in the meantime.</StatusLine>
   if (projects.length === 0) return <StatusLine kind="empty">No projects are listed right now.</StatusLine>
 
-  const featured = selectFeaturedProjects(projects)
-  const newest = projects.filter((p) => !featured.includes(p)).sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))
-  const shown = [...featured, ...newest].slice(0, PROJECT_COUNT)
+  const shown = homeProjectCards(projects).slice(0, PROJECT_COUNT)
   return (
     <>
       <Gallery>
@@ -302,13 +259,12 @@ async function Recommendations() {
   )
 }
 
-export default function Home() {
+export default async function Home() {
+  const settings = await getSiteSettings()
   return (
     <BaseLayout cover={<PageCover src={cover} />}>
-      <Intro />
-      <Suspense fallback={<BioText />}>
-        <Bio />
-      </Suspense>
+      <Intro settings={settings} />
+      <BioText bio={settings.bio} />
 
       <Section id="projects" title="Projects">
         <Suspense fallback={<CardsSkeleton />}>
@@ -341,8 +297,8 @@ export default function Home() {
       <Section id="contact" title="Contact">
         <p className="mb-4 text-body text-foreground">
           Write to me at{" "}
-          <InkLink href={`mailto:${EMAIL}`} event="email-click" eventData={{ area: "contact" }} className="break-all">
-            {EMAIL}
+          <InkLink href={`mailto:${settings.email}`} event="email-click" eventData={{ area: "contact" }} className="break-all">
+            {settings.email}
           </InkLink>
           , or send a message here.
         </p>

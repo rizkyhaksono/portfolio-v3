@@ -43,7 +43,8 @@ export type FormValues = Record<string, string | boolean | null | undefined>
 export interface Field<V extends FormValues> {
   name: keyof V & string
   label: string
-  kind?: "text" | "url" | "textarea" | "rich" | "switch"
+  kind?: "text" | "url" | "textarea" | "rich" | "switch" | "choice"
+  options?: { value: string; label: string }[]
   placeholder?: string
   note?: string
   /** Sits beside the next `half` field from the sm breakpoint. */
@@ -353,7 +354,7 @@ export function Collection<T extends { id: string }, V extends FormValues>({
           </DialogHeader>
           <Form {...form}>
             <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-5 sm:grid-cols-2">
-              {fields.map(({ name, label, kind = "text", placeholder, note: hint, half }) => (
+              {fields.map(({ name, label, kind = "text", placeholder, note: hint, half, options }) => (
                 <FormField
                   key={name}
                   control={form.control}
@@ -371,6 +372,18 @@ export function Collection<T extends { id: string }, V extends FormValues>({
                         <FormControl>
                           {kind === "switch" ? (
                             <Switch checked={Boolean(field.value)} onCheckedChange={field.onChange} />
+                          ) : kind === "choice" ? (
+                            <select
+                              {...field}
+                              value={String(field.value ?? "")}
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-small text-foreground"
+                            >
+                              {(options ?? []).map((option) => (
+                                <option key={option.value} value={option.value}>
+                                  {option.label}
+                                </option>
+                              ))}
+                            </select>
                           ) : kind === "textarea" ? (
                             <Textarea {...field} value={String(field.value ?? "")} rows={3} placeholder={placeholder} />
                           ) : (

@@ -22,10 +22,26 @@ const project = (id: string, title: string) => ({
   updated_at: '',
   image: null,
   source_code: null,
+  highlight_rank: null,
 })
-const PROJECTS = [project('p1', 'Info Pangan Jakarta'), ...Array.from({ length: 8 }, (_, i) => project(`p${i + 2}`, `Tool ${i + 2}`))]
+const PROJECTS = [
+  { ...project('p1', 'Info Pangan Jakarta'), highlight_rank: 1, image: '/shot.png' },
+  ...Array.from({ length: 8 }, (_, i) => project(`p${i + 2}`, `Tool ${i + 2}`)),
+]
 
 jest.mock('@/services/visitor/project', () => ({ getAllProject: jest.fn() }))
+jest.mock('@/lib/site-settings', () => ({
+  getSiteSettings: jest.fn(async () => ({
+    resumeUrl: 'https://drive.google.com/drive/folders/1JRikr6zmTgyCznbtEgFto78ZHt8NdJMT?usp=sharing',
+    role: 'Senior AI engineer at Sarana AI',
+    location: 'Malang, East Java',
+    bio: "Senior AI engineer at Sarana AI in Malang, East Java, building LLM systems for production: retrieval and embeddings, MCP integrations, and agents that run on AWS.\n\nI ship end-to-end products in Next.js, Go and Python, from Info Pangan Jakarta, the city's official food price monitor, to platforms for Adaro and Biofarma, with CI/CD I can rely on.\n\nI studied informatics at Universitas Muhammadiyah Malang and graduated cum laude.",
+    email: 'mrizkyhaksono@gmail.com',
+    githubUrl: 'https://github.com/rizkyhaksono',
+    linkedinUrl: 'https://linkedin.com/in/rizkyhaksono',
+    source: 'defaults',
+  })),
+}))
 jest.mock('@/services/visitor/career', () => ({
   getAllCarrer: jest.fn().mockResolvedValue([
     { id: 'c1', title: 'Senior AI Engineer', subtitle: 'Sarana AI', duration: 'Jan 2025 - Present', image: null },

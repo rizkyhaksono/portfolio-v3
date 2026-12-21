@@ -32,6 +32,7 @@ export interface SupabaseProject {
   url: string | null
   source_code: string | null
   image: string | null
+  highlight_rank: number | null
   created_at: string
   updated_at: string
 }
@@ -465,6 +466,32 @@ export async function createSupabaseProjectClient(project: Omit<SupabaseProject,
 
 export async function updateSupabaseProjectClient(id: string, project: Partial<SupabaseProject>) {
   return adminSupabaseMutation<SupabaseProject>(`projects/${id}`, "PATCH", project)
+}
+
+export type SiteSettingsRow = {
+  id: number
+  resume_url: string
+  role: string
+  location: string
+  bio: string
+  email: string
+  github_url: string
+  linkedin_url: string
+}
+
+export async function getSiteSettingsClient(): Promise<SiteSettingsRow | null> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=*`, {
+    method: "GET",
+    headers: getSupabaseHeaders(),
+  })
+  if (!response.ok) throw new Error(`Failed to fetch site settings: ${response.status}`)
+  const rows = (await response.json()) as SiteSettingsRow[]
+  return rows[0] ?? null
+}
+
+export async function saveSiteSettingsClient(values: Omit<SiteSettingsRow, "id">, create: boolean) {
+  if (create) return adminSupabaseMutation<SiteSettingsRow>("site_settings", "POST", values)
+  return adminSupabaseMutation<SiteSettingsRow>("site_settings/1", "PATCH", values)
 }
 
 export async function deleteSupabaseProjectClient(id: string) {

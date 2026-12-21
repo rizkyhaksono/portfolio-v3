@@ -8,7 +8,7 @@ import { useTheme } from "next-themes"
 import * as RadioGroup from "@radix-ui/react-radio-group"
 import { Mail, MessageSquareText, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Rss, Sun } from "lucide-react"
 import { Github, Linkedin } from "@/components/ui/brand-icons"
-import { EMAIL, media_socials } from "@/commons/constants/contact"
+import { SITE_DEFAULTS } from "@/lib/site-defaults"
 import { LEGAL_LINKS, NAV_SECTIONS, isCurrentPath, navTrack, type NavArea } from "@/commons/constants/navigation-menu"
 import { SectionIcon } from "@/components/layout/section-icons"
 import { switchTheme } from "@/components/layout/theme-toggle"
@@ -21,8 +21,13 @@ import { cn } from "@/lib/utils"
 const ROW =
   "sidebar-row flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-left text-small text-muted-foreground transition-colors duration-75 ease-out hover:bg-tint hover:text-foreground aria-[current=page]:bg-tint aria-[current=page]:font-medium aria-[current=page]:text-foreground lg:min-h-7 [&>svg]:size-4 [&>svg]:shrink-0"
 
-const GITHUB = media_socials.find(({ title }) => title === "GitHub")!.href
-const LINKEDIN = media_socials.find(({ title }) => title === "LinkedIn")!.href
+type PublicLinks = { email: string; github: string; linkedin: string }
+
+const DEFAULT_LINKS: PublicLinks = {
+  email: SITE_DEFAULTS.email,
+  github: SITE_DEFAULTS.githubUrl,
+  linkedin: SITE_DEFAULTS.linkedinUrl,
+}
 
 function PageRow({ href, label, area, pathname }: Readonly<{ href: string; label: string; area: NavArea; pathname: string }>) {
   const current = href === "/" ? pathname === "/" : isCurrentPath(pathname, href)
@@ -220,8 +225,27 @@ function AccountRow({ area, pathname }: Readonly<{ area: NavArea; pathname: stri
  * The Notion-style page tree: the owner's row, the main pages, the rest under "More", then the ways to reach
  * out and the legal pages beside the theme. Used by the desktop sidebar and the menu sheet on smaller screens.
  */
-export function SidebarNav({ area = "sidebar", collapsible = false, className }: Readonly<{ area?: NavArea; collapsible?: boolean; className?: string }>) {
+export function SidebarNav({
+  area = "sidebar",
+  collapsible = false,
+  className,
+  links = DEFAULT_LINKS,
+}: Readonly<{ area?: NavArea; collapsible?: boolean; className?: string; links?: PublicLinks }>) {
   const pathname = usePathname()
+  const [publicLinks, setPublicLinks] = useState(links)
+  useEffect(() => {
+    let current = true
+    fetch("/api/site")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((site: { email?: string; githubUrl?: string; linkedinUrl?: string } | null) => {
+        if (!current || !site?.email || !site.githubUrl || !site.linkedinUrl) return
+        setPublicLinks({ email: site.email, github: site.githubUrl, linkedin: site.linkedinUrl })
+      })
+      .catch(() => {})
+    return () => {
+      current = false
+    }
+  }, [])
 
   return (
     <div className={cn("flex min-h-full flex-col px-2 pb-3 pt-2", className)}>
@@ -271,15 +295,15 @@ export function SidebarNav({ area = "sidebar", collapsible = false, className }:
             </button>
           </li>
           <li>
-            <a href={`mailto:${EMAIL}`} data-track="email-click" data-track-area={area} data-tip="Email" data-tip-rail className={ROW}>
+            <a href={`mailto:${publicLinks.email}`} data-track="email-click" data-track-area={area} data-tip="Email" data-tip-rail className={ROW}>
               <Mail aria-hidden strokeWidth={1.5} />
               <span className="sidebar-label truncate">Email</span>
             </a>
           </li>
-          <OutRow href={GITHUB} network="github" icon={<Github aria-hidden strokeWidth={1.5} />}>
+          <OutRow href={publicLinks.github} network="github" icon={<Github aria-hidden strokeWidth={1.5} />}>
             GitHub
           </OutRow>
-          <OutRow href={LINKEDIN} network="linkedin" icon={<Linkedin aria-hidden strokeWidth={1.5} />}>
+          <OutRow href={publicLinks.linkedin} network="linkedin" icon={<Linkedin aria-hidden strokeWidth={1.5} />}>
             LinkedIn
           </OutRow>
         </ul>

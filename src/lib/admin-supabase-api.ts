@@ -13,7 +13,7 @@ import { getSessionToken } from "@/lib/session"
  * reach it.
  */
 
-export const ALLOWED_TABLES = ["projects", "career", "education"] as const
+export const ALLOWED_TABLES = ["projects", "career", "education", "site_settings"] as const
 export type AllowedTable = (typeof ALLOWED_TABLES)[number]
 
 export function isAllowedTable(table: string): table is AllowedTable {
@@ -29,10 +29,28 @@ const link = z
   .refine((value) => value === "" || /^https?:\/\//i.test(value) || (value.startsWith("/") && !value.startsWith("//")))
   .nullable()
 
+const highlightRank = z.union([z.literal(1), z.literal(2), z.literal(3), z.null()])
+
 const ROW_SCHEMAS = {
-  projects: z.object({ title: text(200), description: text(20_000), url: link, source_code: link, image: link }),
+  projects: z.object({
+    title: text(200),
+    description: text(20_000),
+    url: link,
+    source_code: link,
+    image: link,
+    highlight_rank: highlightRank,
+  }),
   career: z.object({ title: text(200), subtitle: text(200), duration: text(100), image: link }),
   education: z.object({ title: text(200), subtitle: text(200), duration: text(100), image: link }),
+  site_settings: z.object({
+    resume_url: link,
+    role: text(200),
+    location: text(200),
+    bio: text(8_000),
+    email: z.string().trim().email().or(z.literal("")),
+    github_url: link,
+    linkedin_url: link,
+  }),
 } satisfies Record<AllowedTable, z.ZodType>
 
 /** Keeps only the columns the dashboard edits; anything else in the body is dropped. */
