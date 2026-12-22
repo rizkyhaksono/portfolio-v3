@@ -1,0 +1,14 @@
+---
+description: How the portfolio frontend talks to the API and Supabase, and where the version on the page comes from.
+alwaysApply: true
+---
+
+# Infrastructure
+
+Read `docs/infrastructure.md` before changing how the site reaches the API, Supabase, or the session cookies.
+
+- The browser never sees `NATEE_V3_TOKEN`. Session calls go through `/api/v3`.
+- Public projects, work, education, and site copy come from Supabase. The legacy Prisma project API is not the public source.
+- Hand-picked projects are `highlight_rank` 1, 2, or 3. Do not hardcode project titles for the home page.
+- The footer version is `package.json` plus a seven-character commit. Do not print a full SHA.
+- Do not write secrets into `docs/`.

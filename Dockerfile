@@ -16,6 +16,8 @@ RUN bun install --frozen-lockfile
 FROM oven/bun:1.4.4-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
+ARG GIT_SHA=""
+ENV GIT_SHA=$GIT_SHA
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN --mount=type=secret,id=buildenv,target=/app/.env.production.local,required=false \

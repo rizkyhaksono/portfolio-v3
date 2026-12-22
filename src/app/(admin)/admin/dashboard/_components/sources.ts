@@ -50,6 +50,7 @@ const supabaseProjectSchema = z.object({
   url: optional,
   source_code: optional,
   image: optional,
+  highlight_rank: z.enum(["", "1", "2", "3"]),
 })
 
 export const supabaseProjects: CollectionProps<SupabaseProject, z.infer<typeof supabaseProjectSchema>> = {
@@ -59,22 +60,53 @@ export const supabaseProjects: CollectionProps<SupabaseProject, z.infer<typeof s
   columns: { text: "Description", meta: "Date" },
   note: "Supabase, read by /project and the home page.",
   schema: supabaseProjectSchema,
-  blank: { title: "", description: "", url: "", source_code: "", image: "" },
+  blank: { title: "", description: "", url: "", source_code: "", image: "", highlight_rank: "" },
   fields: [
     { name: "title", label: "Title", placeholder: "Etan AI" },
     { name: "description", label: "Description", kind: "rich", placeholder: "What it does and how it was built…" },
     { name: "url", label: "Live site", kind: "url", placeholder: "https://…", half: true },
     { name: "source_code", label: "Source code", kind: "url", placeholder: "https://github.com/…", half: true },
     { name: "image", label: "Image", kind: "url", placeholder: "https://…/cover.png" },
+    {
+      name: "highlight_rank",
+      label: "Hand-picked",
+      kind: "choice",
+      note: "At most three projects. 1 is first on the home page and in Hand-picked.",
+      options: [
+        { value: "", label: "Not highlighted" },
+        { value: "1", label: "1, first" },
+        { value: "2", label: "2" },
+        { value: "3", label: "3" },
+      ],
+    },
   ],
   load: getSupabaseProjectsClient,
   save: (v, editing) => {
-    const payload = { ...v, url: orNull(v.url), source_code: orNull(v.source_code), image: orNull(v.image) }
+    const payload = {
+      ...v,
+      url: orNull(v.url),
+      source_code: orNull(v.source_code),
+      image: orNull(v.image),
+      highlight_rank: v.highlight_rank === "" ? null : Number(v.highlight_rank),
+    }
     return editing ? updateSupabaseProjectClient(editing.id, payload) : createSupabaseProjectClient(payload)
   },
   remove: (project) => deleteSupabaseProjectClient(project.id),
-  toValues: (p) => ({ title: p.title ?? "", description: p.description ?? "", url: p.url ?? "", source_code: p.source_code ?? "", image: p.image ?? "" }),
-  view: (p) => ({ title: p.title, text: p.description, meta: added(p.created_at), link: { href: `/project/${p.id}`, label: "View on the site" } }),
+  toValues: (p) => ({
+    title: p.title ?? "",
+    description: p.description ?? "",
+    url: p.url ?? "",
+    source_code: p.source_code ?? "",
+    image: p.image ?? "",
+    highlight_rank: p.highlight_rank === 1 || p.highlight_rank === 2 || p.highlight_rank === 3 ? String(p.highlight_rank) as "1" | "2" | "3" : "",
+  }),
+  view: (p) => ({
+    title: p.title,
+    text: p.description,
+    meta: added(p.created_at),
+    status: p.highlight_rank ? { word: `Hand-picked ${p.highlight_rank}`, mark: "filled" as const } : undefined,
+    link: { href: `/project/${p.id}`, label: "View on the site" },
+  }),
 }
 
 const supabaseCareerSchema = z.object({ title: text("The role"), subtitle: text("The company"), duration: text("The duration"), image: optional })

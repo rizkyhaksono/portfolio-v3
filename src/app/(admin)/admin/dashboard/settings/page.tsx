@@ -32,6 +32,7 @@ import {
   uploadAvatarClient,
 } from "@/services/admin/client-services"
 import { SourceTabs } from "../_components/source-tabs"
+import { SiteCopyForm } from "./site-copy-form"
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, "The name needs at least 2 characters."),
@@ -319,6 +320,7 @@ export default function AdminSettingsPage() {
       <div className="mt-12 max-w-2xl">
         <SourceTabs
           tabs={[
+            { id: "site", label: "Site", content: <SiteCopyForm /> },
             {
               id: "profile",
               label: "Profile",

@@ -8,7 +8,7 @@ import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { JOB_TITLE } from "@/commons/constants/author"
 import { NAV_SECTIONS } from "@/commons/constants/navigation-menu"
-import { RESUME_GOOGLE_DRIVE_URL } from "@/commons/constants/external-links"
+import { SITE_DEFAULTS } from "@/lib/site-defaults"
 
 type Line = { kind: "in" | "out"; text: string }
 
@@ -24,14 +24,20 @@ interface Command {
   name: string
   usage?: string
   description: string
-  run: (args: string[], ctx: TerminalCtx) => string[] | void
+  run: (args: string[], ctx: TerminalCtx) => string[] | void | Promise<string[] | void>
 }
 
 const PAGES = ["/", ...NAV_SECTIONS.map((section) => section.href)]
-const SOCIALS: Record<string, string> = {
-  github: "https://github.com/rizkyhaksono",
-  linkedin: "https://linkedin.com/in/rizkyhaksono",
-  email: "mrizkyhaksono@gmail.com",
+type PublicSite = { resumeUrl: string; githubUrl: string; linkedinUrl: string; email: string }
+
+async function publicSite(): Promise<PublicSite> {
+  try {
+    const response = await fetch("/api/site")
+    if (!response.ok) throw new Error(String(response.status))
+    return (await response.json()) as PublicSite
+  } catch {
+    return { resumeUrl: "", githubUrl: SITE_DEFAULTS.githubUrl, linkedinUrl: SITE_DEFAULTS.linkedinUrl, email: SITE_DEFAULTS.email }
+  }
 }
 
 const COMMANDS: Command[] = [
@@ -54,8 +60,8 @@ const COMMANDS: Command[] = [
     name: "ls",
     usage: "ls [pages|socials]",
     description: "List pages or socials",
-    run: (args) => {
-      if (args[0] === "socials") return Object.entries(SOCIALS).map(([k, v]) => `  ${k.padEnd(10)} ${v}`)
+    run: async (args) => {
+      if (args[0] === "socials") return COMMANDS.find((command) => command.name === "socials")!.run([], {} as TerminalCtx) as Promise<string[]>
       return ["pages:", ...PAGES.map((p) => `  ${p}`)]
     },
   },
@@ -80,15 +86,24 @@ const COMMANDS: Command[] = [
   {
     name: "resume",
     description: "Open my CV",
-    run: () => {
-      window.open(RESUME_GOOGLE_DRIVE_URL, "_blank", "noopener,noreferrer")
+    run: async () => {
+      const site = await publicSite()
+      if (!site.resumeUrl) return ["No CV link is set."]
+      window.open(site.resumeUrl, "_blank", "noopener,noreferrer")
       return ["Opening my CV in a new tab…"]
     },
   },
   {
     name: "socials",
     description: "Show my links",
-    run: () => Object.entries(SOCIALS).map(([k, v]) => `  ${k.padEnd(10)} ${v}`),
+    run: async () => {
+      const site = await publicSite()
+      return [
+        `  ${"github".padEnd(10)} ${site.githubUrl}`,
+        `  ${"linkedin".padEnd(10)} ${site.linkedinUrl}`,
+        `  ${"email".padEnd(10)} ${site.email}`,
+      ]
+    },
   },
   {
     name: "theme",
@@ -166,8 +181,9 @@ export default function TerminalOverlay() {
         setLines((prev) => [...prev, { kind: "out", text: `command not found: ${name}. Try \`help\`.` }])
         return
       }
-      const out = command.run(args, ctx)
-      if (Array.isArray(out)) setLines((prev) => [...prev, ...out.map((text) => ({ kind: "out" as const, text }))])
+      void Promise.resolve(command.run(args, ctx)).then((out) => {
+        if (Array.isArray(out)) setLines((prev) => [...prev, ...out.map((text) => ({ kind: "out" as const, text }))])
+      })
     },
     [router, setTheme],
   )

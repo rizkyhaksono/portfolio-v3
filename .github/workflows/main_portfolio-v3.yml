@@ -73,6 +73,7 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: ${{ env.IMAGE }}
+          build-args: GIT_SHA=${{ github.sha }}
           labels: org.opencontainers.image.source=${{ env.IMAGE_SOURCE }}
           secret-files: |
             buildenv=${{ runner.temp }}/buildenv

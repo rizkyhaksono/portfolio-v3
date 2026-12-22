@@ -1,6 +1,17 @@
+import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import type { NextConfig } from 'next'
-import { RESUME_GOOGLE_DRIVE_URL } from './src/commons/constants/external-links'
 import { OPTIMIZED_IMAGE_HOSTS, SUPABASE_IMAGE_HOST, SUPABASE_STORAGE_PATH } from './src/lib/image-hosts'
+
+const appVersion = (JSON.parse(readFileSync('./package.json', 'utf8')) as { version?: string }).version ?? ''
+const rawSha = (process.env.GIT_SHA || process.env.GITHUB_SHA || '').trim() || (() => {
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  } catch {
+    return ''
+  }
+})()
+const gitSha = /^[0-9a-f]{7,40}$/i.test(rawSha) ? rawSha.slice(0, 7).toLowerCase() : ''
 
 // CSP (nonce-based script-src) is set per request in src/proxy.ts.
 const DOCUMENT_HEADERS = [
@@ -10,6 +21,10 @@ const DOCUMENT_HEADERS = [
 ]
 
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_APP_VERSION: appVersion,
+    NEXT_PUBLIC_GIT_SHA: gitSha,
+  },
   headers() {
     return [
       { source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }] },
@@ -21,11 +36,6 @@ const nextConfig: NextConfig = {
   output: process.platform === "win32" ? undefined : "standalone",
   async redirects() {
     return [
-      {
-        source: '/resume',
-        destination: RESUME_GOOGLE_DRIVE_URL,
-        permanent: false,
-      },
       { source: '/signal', destination: '/', permanent: true },
       { source: '/tracker', destination: '/', permanent: true },
       { source: '/status', destination: '/stats#status', permanent: true },

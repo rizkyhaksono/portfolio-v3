@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { revalidateTag } from "next/cache"
 import { requireAdmin, getServiceClient, isAllowedTable, parseRow } from "@/lib/admin-supabase-api"
+import { checkHighlightRank, type HighlightRow } from "@/lib/highlight-rank"
 
 export const dynamic = "force-dynamic"
 
@@ -30,11 +31,17 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   }
 
   try {
-    const { data, error } = await getServiceClient()
-      .from(table)
-      .update({ ...row.data, updated_at: new Date().toISOString() })
-      .eq("id", id)
-      .select()
+    if (table === "projects" && "highlight_rank" in row.data) {
+      const { data: existing, error: readError } = await getServiceClient().from("projects").select("id, highlight_rank")
+      if (readError) {
+        return NextResponse.json({ error: "The highlight order could not be checked. Try again." }, { status: 400 })
+      }
+      const decision = checkHighlightRank((existing ?? []) as HighlightRow[], id, row.data.highlight_rank as number | null)
+      if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 400 })
+    }
+
+    const payload = table === "site_settings" ? row.data : { ...row.data, updated_at: new Date().toISOString() }
+    const { data, error } = await getServiceClient().from(table).update(payload).eq("id", id).select()
     if (error) {
       console.error("Supabase update failed:", error.message)
       return NextResponse.json({ error: "The change was not saved. Try again." }, { status: 400 })
