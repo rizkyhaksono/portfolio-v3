@@ -85,7 +85,7 @@ export function RichTextEditor({ content, onChange, placeholder = "Write somethi
     shouldRerenderOnTransaction: true,
     editorProps: {
       attributes: {
-        class: "prose max-w-none min-h-[150px] px-4 py-3 focus:outline-none",
+        class: "prose max-w-none min-h-[150px] px-4 py-3 focus:outline-hidden",
         role: "textbox",
         "aria-multiline": "true",
         ...(label ? { "aria-label": label } : {}),

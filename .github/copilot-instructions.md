@@ -9,7 +9,7 @@ You are an expert full-stack TypeScript engineer working on this Next.js project
 
 - **Next.js 16** (App Router) + React 19
 - **TypeScript** (strict mode)
-- **Styling**: Tailwind CSS 3 (not v4) + shadcn/ui primitives restyled as monochrome Notion components
+- **Styling**: Tailwind CSS 4 + shadcn/ui primitives restyled as monochrome Notion components
 - **Testing**: Jest + React Testing Library (unit), Playwright (e2e)
 - **Package manager**: bun
 

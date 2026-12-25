@@ -1,6 +1,6 @@
 # Portfolio v3 - Progress Tracker
 
-*Last Updated: 2026-10-20 (back to one ink with the RH mark, release 1.7.0)*
+*Last Updated: 2026-12-25 (consolidated Dependabot upgrades, including Tailwind CSS 4)*
 
 ---
 
@@ -38,6 +38,12 @@
 ## Feature Implementation Status
 
 ### COMPLETED
+
+#### Dependabot consolidation (2026-12-25)
+- ✅ Combined open Dependabot PRs #65, #105, #106, #107, #108 and #109: `tailwindcss` 4.3.5, `react-markdown` 10.1.0, `@types/react` 19.3.4, `typescript` 7.1.2, `@testing-library/jest-dom` 8.0.0, `feed` 6.0.0
+- ✅ Tailwind v4 migration keeps `tailwind.config.ts` through `@config`, `@tailwindcss/postcss`, and `@import "tailwindcss"`; custom CSS sits in `@layer components` so utilities still win
+- ✅ TypeScript 7.1.2 stays on `tsc` through `@typescript/native`; `typescript` aliases `@typescript/typescript6` so ESLint can load the TS 6 API
+- ✅ `bunx tsc --noEmit`, `bun run lint`, `bun run test`, and `bun run build --webpack` passed
 
 #### Redesign P1 H — governance docs (2026-10-17)
 - ✅ `docs/ui/{README,design-system,surfaces,components,page-shell,platforms}.md` rewritten: ink / paper tokens with Paper and Night values and measured contrast, Literata roles and scale, three surfaces (frame, inset, lift), page patterns table, motion tiers and banned list, Umami event rules and table, grep gate
