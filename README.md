@@ -24,7 +24,7 @@ This is my third iteration of my personal portfolio website, showcasing my work 
 
 ### Styling & UI
 
-- **[Tailwind CSS 3](https://tailwindcss.com/)** - Utility classes over the ink and paper tokens
+- **[Tailwind CSS 4](https://tailwindcss.com/)** - Utility classes over the Notion tokens
 - **[Shadcn/ui](https://ui.shadcn.com/)** - Radix primitives restyled to the one-ink system
 - **[Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans)** - The only typeface (Tokotype), roman and italic, via `next/font`
 - **Server SVG figures** - `ink-chart` and `ink-heatmap` draw every chart; no chart library

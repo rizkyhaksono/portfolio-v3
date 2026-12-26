@@ -1,4 +1,5 @@
-@tailwind base;
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
 
 @layer base {
   /* Notion-style neutrals (white page, #F7F7F5 sidebar; #191919 / #202020 in dark): shadcn names as HSL triples (no hsl() wrapper) so every primitive follows.
@@ -92,10 +93,8 @@
   }
 }
 
-@tailwind components;
-
-/* Unlayered on purpose: always emitted (no content purge), still overridden by utilities below. */
-
+/* In @layer components so utilities still override these rules, matching the v3 cascade. */
+@layer components {
 /* Pictures are not drag sources (Firefox: the dragstart guard in deferred-client-utilities). */
 img {
   -webkit-user-drag: none;
@@ -251,8 +250,9 @@ img {
   @apply text-h4;
   margin-top: 1.25em;
 }
+}
 
-
+/* Unlayered so collapse rules such as display:none still beat utilities like flex, matching v3. */
 /* Notion's collapsible sidebar (layout/sidebar.tsx): the width eases, the labels drop to screen-reader text and
    only the icons stay. The state is on <html> before paint (set by the inline script in app/layout.tsx). */
 .app-sidebar {
@@ -293,8 +293,6 @@ html[data-sidebar="collapsed"] .app-sidebar .sidebar-row {
 html[data-sidebar="collapsed"] .app-sidebar .sidebar-collapsed-only {
   display: block;
 }
-
-@tailwind utilities;
 
 /* Phones: running text one step smaller (15/24), as the owner asked. Fields keep 16px (`text-base`) so iOS does not zoom. */
 @media (max-width: 639.98px) {

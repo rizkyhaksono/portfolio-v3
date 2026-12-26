@@ -58,7 +58,7 @@ export function LedgerRow({ title, href, external, event, eventData, meta, icon,
                 external={external}
                 event={event}
                 eventData={eventData}
-                className="no-underline after:absolute after:inset-0 after:rounded-md focus-visible:outline-none"
+                className="no-underline after:absolute after:inset-0 after:rounded-md focus-visible:outline-hidden"
               >
                 {title}
               </InkLink>

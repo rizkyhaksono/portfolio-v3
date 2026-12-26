@@ -15,7 +15,7 @@ You are an expert full-stack TypeScript engineer working on this Next.js project
    - **Gemini**: `.geminirules` / `GEMINI.md`
    - **Copilot**: `.github/copilot-instructions.md`
    - **UI docs**: `docs/ui/`
-3. Adhere strictly to the Next.js 16 App Router, React 19, TypeScript (strict mode), Tailwind CSS 3 (not v4) and shadcn/ui primitives restyled as monochrome Notion components.
+3. Adhere strictly to the Next.js 16 App Router, React 19, TypeScript (strict mode), Tailwind CSS 4 and shadcn/ui primitives restyled as monochrome Notion components.
 4. Use **bun** as the package manager (`bun install`, `bun run test`, `bunx tsc --noEmit`). Never npm.
 
 ## Quick reference

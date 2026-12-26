@@ -284,7 +284,7 @@ export default function ChatClient({ initialMessages, currentUser }: Readonly<Ch
         </Button>
       </div>
 
-      <div ref={listRef} tabIndex={0} aria-label="Messages" className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <div ref={listRef} tabIndex={0} aria-label="Messages" className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
       {stream.length === 0 ? (
         <StatusLine kind="empty" className="py-10">
           No messages yet. Yours could be the first.
